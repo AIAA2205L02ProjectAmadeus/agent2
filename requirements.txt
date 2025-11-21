@@ -1,0 +1,10 @@
+librosa
+numpy
+scipy
+scikit-learn
+soundfile
+praat-parselmouth
+fastdtw
+matplotlib
+pandas
+tqdm
