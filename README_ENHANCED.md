@@ -6,6 +6,12 @@ Agent2 负责从音频中发现和切割语素单元，现已增强支持：
 
 ## 功能特性
 
+### B3: ASR 语义切割 (Machine Learning)
+- **技术**: 使用 `Wav2Vec2-CTC` 模型进行自动语音识别
+- **优势**: 基于语言学边界（词/短语）而非简单的静音/能量
+- **效果**: 确保 "Hajimi" 等词汇不被切碎，消除“古神低语”感
+- **输出**: 带有文本标签的语义级语素 (`granularity: "semantic"`)
+
 ### B1: DTW 模式发现
 - 滑动窗口 DTW 搜索
 - 重复模式自动发现
@@ -23,6 +29,7 @@ Agent2 负责从音频中发现和切割语素单元，现已增强支持：
 agent2/
 ├── scripts/
 │   ├── step1_segment_and_analyze.py      # 原始切割脚本
+│   ├── segment_with_asr.py               # [NEW] ASR 语义切割
 │   ├── segment_with_dtw.py               # DTW 增强切割
 │   ├── dtw_pattern_discovery.py          # DTW 模式发现模块
 │   └── granularity/
@@ -30,6 +37,7 @@ agent2/
 ├── dtw_patterns/                          # DTW 模式库
 ├── morpheme_library/
 │   ├── raw_morphemes/                     # 原始切割结果
+│   ├── asr_morphemes/                     # [NEW] ASR 切割结果
 │   ├── micro/                             # Micro 级语素
 │   ├── meso/                              # Meso 级语素（主库）
 │   ├── macro/                             # Macro 级语素
@@ -39,6 +47,11 @@ agent2/
 ```
 
 ## 使用方法
+
+### 0. ASR 语义切割 (推荐)
+```bash
+python scripts/segment_with_asr.py
+```
 
 ### 1. 传统静音切割（原方案）
 ```bash

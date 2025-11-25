@@ -45,8 +45,8 @@ class EnhancedSegmenter:
         if self.use_dtw:
             self.dtw_discoverer = DTWPatternDiscovery(
                 similarity_threshold=0.7,
-                min_pattern_length_ms=100,
-                max_pattern_length_ms=500,
+                min_pattern_length_ms=300,  # Increased from 100
+                max_pattern_length_ms=2000, # Increased from 500
                 sr=sr
             )
             print("✓ DTW pattern discovery enabled")

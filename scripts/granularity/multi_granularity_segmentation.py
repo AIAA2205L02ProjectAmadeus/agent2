@@ -90,15 +90,15 @@ class MultiGranularitySegmenter:
     def segment_meso(self,
                     audio: np.ndarray,
                     top_db: int = 30,
-                    min_len_ms: int = 200,
-                    max_len_ms: int = 500) -> List[Tuple[int, int]]:
-        """Meso 级切割：基于静音检测（现有方案）
+                    min_len_ms: int = 300,
+                    max_len_ms: int = 2000) -> List[Tuple[int, int]]:
+        """Meso 级切割：静音切割（主库，现有方案）
         
         Args:
             audio: 音频信号
             top_db: 静音阈值
-            min_len_ms: 最小长度
-            max_len_ms: 最大长度
+            min_len_ms: 最小长度 (默认 300ms)
+            max_len_ms: 最大长度 (默认 2000ms)
             
         Returns:
             切割区间列表
@@ -117,16 +117,25 @@ class MultiGranularitySegmenter:
                 continue
             
             if duration > max_len:
-                # 尝试进一步分割
+                # 只有当片段非常长时才尝试进一步分割，而不是强制切碎
+                # 使用更严格的静音阈值尝试寻找内部断点
                 sub_audio = audio[start:end]
-                sub_intervals = librosa.effects.split(sub_audio, top_db=top_db + 5)
-                
-                for sub_start, sub_end in sub_intervals:
-                    seg_start = start + sub_start
-                    seg_end = start + sub_end
+                # 只有在确实能找到断点时才分割，否则保留原样（如果它不是太长的话）
+                # 这里我们放宽策略：如果找不到断点，且长度不超过 2 * max_len，就保留
+                try:
+                    sub_intervals = librosa.effects.split(sub_audio, top_db=top_db + 10)
                     
-                    if seg_end - seg_start >= min_len:
-                        segments.append((seg_start, seg_end))
+                    if len(sub_intervals) > 1:
+                        for sub_start, sub_end in sub_intervals:
+                            seg_start = start + sub_start
+                            seg_end = start + sub_end
+                            if seg_end - seg_start >= min_len:
+                                segments.append((seg_start, seg_end))
+                    else:
+                        # 无法进一步分割，保留原片段
+                        segments.append((start, end))
+                except:
+                    segments.append((start, end))
             else:
                 segments.append((start, end))
         

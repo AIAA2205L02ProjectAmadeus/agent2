@@ -19,8 +19,8 @@ DB_FILE = "/data/home/sim6g/hajimi/agent2/morpheme_library/morpheme_database_raw
 
 # Segmentation Parameters
 TOP_DB = 30  # Silence threshold
-MIN_LEN_MS = 100  # Minimum segment length in ms
-MAX_LEN_MS = 2000 # Maximum segment length in ms (avoid too long phrases)
+MIN_LEN_MS = 200  # Minimum segment length in ms (Increased to avoid too short fragments)
+MAX_LEN_MS = 3000 # Maximum segment length in ms (Increased to keep phrases intact)
 
 # Stability Parameters
 STABILITY_WINDOW_MS = 100
